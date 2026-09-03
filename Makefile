@@ -2,11 +2,11 @@
 
 # Install uv dev dependencies at the root level
 install:
-	uv sync
+	uv sync --group dev
 
 # Install pre-commit hooks into the local git repo
 install-hooks: install
-	uv run pre-commit install
+	uv run --group dev python -m pre_commit install
 
 # Run ruff linter across all Python files
 lint:
@@ -22,7 +22,7 @@ test:
 
 # Run all pre-commit hooks against all files
 check:
-	uv run pre-commit run --all-files
+	uv run --group dev python -m pre_commit run --all-files
 
 # Full setup: install deps + hooks
 setup: install install-hooks

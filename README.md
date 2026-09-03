@@ -15,7 +15,7 @@ uv run python sample.py
 
 ### Prerequisites
 
-- Python 3.11+
+- Python 3.12+
 - [uv](https://docs.astral.sh/uv/) — install with:
   ```bash
   curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -28,6 +28,7 @@ uv run python sample.py
 | [auto_orchestration](./auto_orchestration/README.md) | Automatic orchestration with recursive Fibonacci — shows how pynenc manages task dependencies and execution order. |
 | [basic_local_threaded_example](./basic_local_threaded_example/README.md) | Simple local-threaded environment demo — ideal for understanding basic functionalities in a non-distributed setup. |
 | [basic_redis_example](./basic_redis_example/README.md) | Distributed task processing with Redis — includes Docker Compose setup with multiple workers. |
+| [broker_queue_priority_demo](./broker_queue_priority_demo/README.md) | Named broker queues, task priority, and Pynmon queue health. |
 | [concurrency_control](./concurrency_control/README.md) | Concurrency control settings — disabling concurrent execution, task-level concurrency for registration and running states. |
 | [recovery_demo](./recovery_demo/README.md) | Automatic crash recovery — demonstrates heartbeat monitoring and task recovery when a worker is killed mid-execution. |
 | [search_algorithms_demo](./search_algorithms_demo/README.md) | Linear search, binary search, BFS, and DFS with every comparison or graph visit distributed as a task and observed in Pynmon. |

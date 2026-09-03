@@ -36,6 +36,14 @@ samples:
     docs: true
     description: "Distributed task processing with Redis"
 
+  broker_queue_priority_demo:
+    ci: true
+    install: "uv sync"
+    test_command: "uv run python sample.py"
+    services: []
+    docs: true
+    description: "Named broker queues, task priority, and Pynmon queue health"
+
   concurrency_control:
     ci: true
     install: "uv sync"
