@@ -5,7 +5,7 @@
 
 ## Requirements
 - **Docker (Optional):** If you prefer a containerized setup, ensure Docker and Docker Compose are installed on your system.
-- **Python:** Python 3.11 is required. The Docker container will handle the Python environment if using Docker.
+- **Python:** Python 3.12 is required. The Docker container will handle the Python environment if using Docker.
 - **Redis:** A Redis server is needed. You can use a local installation or the Docker container.
 
 ## Project Structure
@@ -21,7 +21,7 @@
 The configuration is set using the PynencBuilder class
 
 ```python
-app = PynencBuilder().app_id("app_basic_redis_example").redis("redis").build()
+app = PynencBuilder().app_id("app_basic_redis_example").redis(url="redis://redis").multi_thread_runner().build()
 ```
 
 ## Setup and Execution
@@ -49,20 +49,20 @@ app = PynencBuilder().app_id("app_basic_redis_example").redis("redis").build()
    - Install Redis on your local machine. Instructions can be found at [Redis Installation](https://redis.io/docs/install/install-redis/).
 
 2. **Install Pynenc:**
-   - Ensure Python 3.11 is installed and then run `pip install pynenc`.
+   - Ensure Python 3.12 is installed and then run `pip install pynenc pynenc-redis`.
 
-3. **Configure Redis Host:**
-   - Set the Redis host environment variable to point to your local Redis instance: `export PYNENC__CONFIGREDIS__REDIS_HOST=localhost`.
-   - Alternatively, you can specify the Redis host configuration in the `pyproject.toml` file.
+3. **Configure the Redis address:**
+   - Point the sample at your local Redis. This replaces the address in `app.py`: `export PYNENC__CONFIGREDIS__REDIS_URL=redis://localhost:6379`.
+   - Or change the address in `app.py`.
 
 4. **Running the Worker:**
    - Start a `pynenc` worker with `pynenc --app=app.app runner start`.
 
 5. **Triggering Tasks:**
    - Run `sample.py` to trigger the tasks: `python sample.py`.
-   - Note: If you haven't set the Redis host in step 3 or in `pyproject.toml`, you can specify it inline when running the script:
+   - Note: If you haven't set the address in step 3, you can give it to the runner and to the script:
      ```bash
-     PYNENC__CONFIGREDIS__REDIS_HOST=localhost python sample.py
+     PYNENC__CONFIGREDIS__REDIS_URL=redis://localhost:6379 python sample.py
      ```
 
 ### Running in Development Mode (Alternative Method)
@@ -89,9 +89,9 @@ PYNENC__DEV_MODE_FORCE_SYNC_TASKS=True python sample.py
 
 
 ### Configuration Options
-- **Redis Host Configuration:**
-  - For a quick and flexible setup, you can specify the Redis host using environment variables. This is particularly useful for changing configurations across different environments. For example, set the Redis host by using: `PYNENC__CONFIGREDIS__REDIS_HOST=localhost`.
-  - As an alternative, the Redis host can be configured in the `pyproject.toml` file. This approach is better suited for more permanent configurations that do not change across environments. You can also use other configuration methods as detailed in [Pynenc Configuration](https://docs.pynenc.org/en/latest/configuration/configuration.html).
+- **Redis address:**
+  - Set it with an environment variable, for example `PYNENC__CONFIGREDIS__REDIS_URL=redis://localhost:6379`. It wins over the address in `app.py`.
+  - Or change the address in `app.py`. You can also use other configuration methods as detailed in [Pynenc Configuration](https://docs.pynenc.org/en/latest/configuration/configuration.html).
 
 
 ## Code Details

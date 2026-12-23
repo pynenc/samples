@@ -83,5 +83,5 @@ jobs:
             - name: Run test
               working-directory: ${{ matrix.sample }}
               env:
-                  PYNENC__REDIS__REDIS_HOST: localhost
+                  PYNENC__CONFIGREDIS__REDIS_URL: redis://localhost:6379
               run: ${{ steps.config.outputs.test_command }}

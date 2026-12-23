@@ -31,7 +31,7 @@ samples:
   basic_redis_example:
     ci: true
     install: "uv sync"
-    test_command: "uv run python sample.py"
+    test_command: "uv run pynenc --app=app.app runner start & trap 'kill $!' EXIT; uv run python sample.py"
     services: [redis]
     docs: true
     description: "Distributed task processing with Redis"
