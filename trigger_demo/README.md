@@ -40,9 +40,9 @@ task frameworks.
 | Composite AND/OR | None native — need a coordinator/Chord | None native | None native | Trigger rules approximate it |
 
 The Saga pattern's *reactive* leg (run a follow-up when a step fails) is what
-the trigger system covers. The *transactional* leg (multi-step distributed
-transactions with deterministic rollback and resume across restarts) is
-what pynenc's workflow system covers, in a separate sample and article.
+the trigger system covers. For steps that belong together, with compensation
+when one fails, see pynenc's workflow system in the
+[workflow_order_fulfillment](../workflow_order_fulfillment/README.md) sample.
 
 ## What's in the box
 
@@ -164,8 +164,9 @@ Three things to notice:
 
 - **No deterministic multi-step transactions across trigger hops.** A trigger
   is a reaction; if the reacting task crashes, pynenc retries that task, but
-  the chain is not a single transaction. For deterministic multi-step
-  pipelines with resume-from-failure semantics, use pynenc's workflow system.
+  the chain is not a single transaction. For multi-step pipelines, use pynenc's
+  workflow system: a retry runs the workflow body again from the start and
+  reuses the results of child tasks that already finished.
 - **No built-in event replay.** Events fire and reach matching conditions
   once. Replay-on-restart is a separate concern.
 - **No built-in back-pressure on event fan-out.** A batch of matching events
