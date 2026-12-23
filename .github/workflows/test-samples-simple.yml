@@ -19,10 +19,12 @@ jobs:
             - uses: actions/setup-python@v5
               with:
                   python-version: "3.12"
+            - name: Install uv
+              uses: astral-sh/setup-uv@v4
             - name: Build matrix from samples.yml
               id: set-matrix
               run: |
-                  python -c "
+                  uv run --quiet python -c "
                   import yaml, json
                   with open('samples.yml') as f:
                       data = yaml.safe_load(f)
@@ -40,6 +42,7 @@ jobs:
             fail-fast: false
             matrix: ${{ fromJson(needs.discover.outputs.matrix) }}
         name: ${{ matrix.sample }}
+        timeout-minutes: 10
         steps:
             - uses: actions/checkout@v4
 
@@ -53,7 +56,7 @@ jobs:
             - name: Read sample config
               id: config
               run: |
-                  python -c "
+                  uv run --quiet python -c "
                   import yaml
                   with open('samples.yml') as f:
                       data = yaml.safe_load(f)

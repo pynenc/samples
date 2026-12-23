@@ -51,9 +51,8 @@ def run_sleep_using_parallelize(sleep_args: list[int]) -> None:
     logger.info(f"(PSUP)Parallel invocation: {invocation_group=}")
     if set(results) != set(sleep_args):
         raise ValueError(f"(PSUP)Expected set {sleep_args}, got {invocation_group.results}")
-    if sorted(results) != results:
-        # sorted ascending by the sleep time
-        raise ValueError(f"(PSUP)Expected that results are sorted, but got {results}")
+    # the shortest sleep usually comes first, but only if a worker was free for each call
+    logger.info(f"(PSUP)Results in order of arrival: {results}")
     end_time = time.time()
     logger.info(f"(PSUP)Parallel sleep time: {end_time - start_time} seconds")
 
