@@ -1,0 +1,98 @@
+# A Celery app, before and after
+
+One small shop, written twice: with [Celery](https://docs.celeryq.dev/) in
+[before.py](before.py) and with [Rustvello](https://pynenc.org/rustvello/) in
+[after.py](after.py). An order asks a supplier for prices, charges the card and mails a
+receipt.
+
+The shop's own code is in [shop.py](shop.py). Both versions use it, and it does not change.
+
+The sample sends the same order through both, and compares the receipts. Then it kills
+the Rustvello worker in the middle of a payment.
+
+## How to run
+
+```bash
+cd celery_before_after
+uv sync
+uv run python sample.py
+```
+
+It needs no server: here Celery keeps its queue in memory, and Rustvello uses one SQLite file.
+
+## What you see
+
+```text
+BEFORE, Celery
+    price of apple
+    price of kiwi, no answer
+    price of kiwi
+    charge 8 EUR
+    receipt
+    -> receipt for order-1: 8 EUR
+
+AFTER, Rustvello
+    price of apple
+    price of kiwi, no answer
+    price of kiwi
+    charge 8 EUR
+    receipt
+    -> receipt for order-1: 8 EUR
+
+The same shop, and its worker dies in the middle of a payment
+    price of apple
+    price of kiwi, no answer
+    price of kiwi
+    charge 8 EUR
+  kill -9, and another worker starts
+    charge 8 EUR
+    receipt
+    -> receipt for order-2: 8 EUR
+
+Only the payment ran twice, with the same key, so a payment service takes the money once.
+```
+
+The prices are asked at the same time, so their lines can come in another order.
+
+## What you run in production
+
+| | Celery | Rustvello |
+| --- | --- | --- |
+| Servers | a broker (RabbitMQ or Redis) and a result backend | a database: PostgreSQL, or one SQLite file on one machine |
+| Processes | workers, and one `beat` for the timetable | workers |
+| Settings for a worker that dies | `task_acks_late`, `task_reject_on_worker_lost` | none, it is the default |
+
+## What changes in the code
+
+| Celery | Rustvello |
+| --- | --- |
+| `fetch_price.delay("order-1", "kiwi").get()` | `fetch_price("order-1", "kiwi").result()` |
+| `autoretry_for=...`, `retry_backoff=True` | `retry_for=...`, `retry_delay=1.0`, `retry_backoff=2.0` |
+| `task_routes` in the settings | `queue="emails"` on the task |
+| `time_limit=30` | `timeout=30`, `timeout_grace=0` |
+| `beat_schedule` with `crontab(...)` | `app.trigger(...).on_cron(...)`; the first field is seconds |
+| `group`, `chord`, `chain` | a workflow: a normal Python function with saved steps |
+| `self.request.id` as the key of a payment | `current_step().key` |
+
+`checkout` is a workflow. When its worker dies, another worker runs the function again from
+the start, and each finished step returns its saved result. The payment was not finished, so
+it ran again. No system can avoid that for work outside its own database: send the key to
+your payment service, so that it can tell that it is the same payment.
+
+A workflow holds one place in a worker while it waits for its tasks. If you want to keep the
+shape of your canvas, there are `app.group`, `app.chord` and `app.chain`.
+
+## How to move your own app
+
+1. Move the work into functions that know neither system, like `shop.py`.
+2. Write the new app beside the old one. Both can be in one project.
+3. Send new work to the new app, and let the Celery workers finish their queue.
+4. Stop the Celery workers, `beat` and the broker.
+
+## What Rustvello does not have
+
+It has no `eta` or `countdown`, no `rate_limit` and no Django support. The
+[migration guide](https://github.com/pynenc/rustvello/blob/main/docs/migrating-from-celery.md)
+goes through Celery feature by feature.
+
+A lost worker is noticed after 5 minutes by default. The sample sets 3 seconds, to be short.

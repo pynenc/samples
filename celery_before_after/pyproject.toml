@@ -1,0 +1,12 @@
+[project]
+name = "rustvello-sample-celery-before-after"
+version = "0.1.0"
+description = "Rustvello sample: one small shop, written with Celery and with Rustvello"
+requires-python = ">=3.12"
+dependencies = [
+    "celery==5.7.0",
+    "rustvello==0.16.1",
+]
+
+[dependency-groups]
+dev = []
