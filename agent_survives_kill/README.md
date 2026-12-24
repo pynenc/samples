@@ -11,6 +11,8 @@ It uses [Rustvello](https://pynenc.org/rustvello/) with
 [Pydantic AI](https://pydantic.dev/docs/ai/), and one SQLite file. It needs no API key
 and no server.
 
+![Terminal: the agent's worker is killed twice, and only the interrupted call runs again](../docs/clips/agent_survives_kill.gif)
+
 ## How to run
 
 ```bash

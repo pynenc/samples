@@ -13,6 +13,8 @@ else stays in Python.
 
 They share one queue, a SQLite file, with [Rustvello](https://pynenc.org/rustvello/).
 
+![Terminal: the web app accepts two trips, the Rust worker is killed in the middle of the second, and another one plans it again](../docs/clips/web_app_rust_task.gif)
+
 ## How to run
 
 You need [uv](https://docs.astral.sh/uv/) and Rust, installed with [rustup](https://rustup.rs).
