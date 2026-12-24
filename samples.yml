@@ -12,6 +12,14 @@
 #   description:  Short description of what the sample demonstrates
 
 samples:
+  agent_survives_kill:
+    ci: true
+    install: "uv sync"
+    test_command: "uv run python sample.py"
+    services: []
+    docs: false
+    description: "Rustvello: an AI agent whose worker is killed, and that waits for a person with no worker"
+
   auto_orchestration:
     ci: true
     install: "uv sync"

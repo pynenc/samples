@@ -1,7 +1,7 @@
-# Samples for Pynenc
+# Samples for Pynenc and Rustvello
 
 ## Overview
-This repository contains sample implementations demonstrating the usage of the [pynenc](https://github.com/pynenc/pynenc) library. Each example is a **self-contained project** with its own virtual environment and dependencies.
+This repository contains sample implementations for two task systems for Python: [Pynenc](https://github.com/pynenc/pynenc) and [Rustvello](https://github.com/pynenc/rustvello). Each example is a **self-contained project** with its own virtual environment and dependencies.
 
 ## Quick Start
 
@@ -15,13 +15,19 @@ uv run python sample.py
 
 ### Prerequisites
 
-- Python 3.11+
+- Python 3.12+
 - [uv](https://docs.astral.sh/uv/) — install with:
   ```bash
   curl -LsSf https://astral.sh/uv/install.sh | sh
   ```
 
-## Available Samples
+## Rustvello samples
+
+| Sample | Description |
+| ------ | ----------- |
+| [agent_survives_kill](./agent_survives_kill/README.md) | An AI agent whose worker is killed twice. Finished model calls are not repeated, and it waits for a person while no worker runs. No API key needed. |
+
+## Pynenc samples
 
 | Sample | Description |
 | ------ | ----------- |
@@ -54,9 +60,9 @@ Every sample is tested in CI via GitHub Actions. The system works as follows:
 4. Run `uv run pytest test_samples_coverage.py` to verify coverage
 
 ## Additional Resources
-- **Main GitHub Repository:** [github.com/pynenc/pynenc](https://github.com/pynenc/pynenc)
+- **GitHub:** [pynenc/rustvello](https://github.com/pynenc/rustvello) and [pynenc/pynenc](https://github.com/pynenc/pynenc)
 - **Official Website:** [pynenc.org](https://pynenc.org)
-- **Documentation:** [docs.pynenc.org](https://docs.pynenc.org)
+- **Documentation:** [Rustvello](https://rustvello.readthedocs.io) and [Pynenc](https://docs.pynenc.org)
 
 ## License
 Refer to the LICENSE file in the main [pynenc repository](https://github.com/pynenc/pynenc) for licensing information.
