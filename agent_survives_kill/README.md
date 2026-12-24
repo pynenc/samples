@@ -72,9 +72,8 @@ What ran, and how often:
   example `"openai:gpt-5.6-sol"`, and add the extra of your provider:
   `uv add "pydantic-ai-slim[openai]"`. `sample.py` expects the scripted model, which
   always calls the same tools, so start the agent from your own script.
-- **Your own tools:** write `async def` for a tool that starts tasks or uses
-  `workflow_root()`. In Rustvello 0.16.0 a normal `def` tool runs in another thread and
-  does not know its workflow. `current_step().key` works in both.
+- **Your own tools:** write them as `def` or `async def`. A tool that waits for a person,
+  starts tasks or has its own steps needs `async def` and `durable=False`, like `book`.
 - **Several machines:** use `backend="postgres"`. The guarantees hold for SQLite and
   PostgreSQL. On Redis and MongoDB they are best effort.
 - **The time until a dead worker is noticed** is 3 seconds here, to keep the demo short.

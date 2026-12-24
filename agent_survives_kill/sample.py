@@ -57,7 +57,7 @@ def main(folder: Path) -> None:
         kill(current)
         print("worker 2 was killed too. No worker runs now: the agent waits in the database\n")
 
-        yes = not sys.stdin.isatty() or input("Book it? [Y/n] ").strip().lower() != "n"
+        yes = not sys.stdin.isatty() or input("Book it? [Y/n] ").strip().lower() in ("", "y", "yes")
         app.send_signal(trip, "approval", {"ok": yes})
         print(f"you said {'yes' if yes else 'no'}")
         current = worker(3)
