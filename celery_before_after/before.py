@@ -19,7 +19,7 @@ app = Celery(
     backend=os.environ.get("CELERY_RESULT_BACKEND", "cache+memory://"),
 )
 app.conf.update(
-    task_acks_late=True,  # without these two, a task is lost when its worker dies
+    task_acks_late=True,  # without these two, a task is lost when its worker is killed
     task_reject_on_worker_lost=True,
     worker_prefetch_multiplier=1,
     task_default_queue="default",

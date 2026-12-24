@@ -54,5 +54,5 @@ def checkout(order: str, skus: list[str]) -> str:
     """Ask for all prices at the same time, then charge, then send the receipt."""
     root = workflow_root()
     prices = [root.submit_step(f"price of {sku}", fetch_price, order, sku) for sku in skus]
-    amount = root.step("charge", charge, order, sum(price.result(timeout=60) for price in prices))
+    amount = root.step("charge", charge, order, sum(app.wait_results(prices, timeout=60)))
     return root.submit_step("receipt", send_receipt, amount, order).result(timeout=60)

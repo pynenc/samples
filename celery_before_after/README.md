@@ -18,7 +18,8 @@ uv sync
 uv run python sample.py
 ```
 
-It needs no server: here Celery keeps its queue in memory, and Rustvello uses one SQLite file.
+It takes about 15 seconds and needs no server: here Celery keeps its queue in memory, and
+Rustvello uses one SQLite file.
 
 ## What you see
 
@@ -81,6 +82,20 @@ your payment service, so that it can tell that it is the same payment.
 
 A workflow holds one place in a worker while it waits for its tasks. If you want to keep the
 shape of your canvas, there are `app.group`, `app.chord` and `app.chain`.
+
+## And if a Celery worker is killed?
+
+The sample does not try that, because Celery's queue in memory dies with its process. We
+sent the same order through Celery 5.7 on real brokers, and killed the worker in the middle
+of the payment:
+
+| Broker | Settings | After `kill -9`, with a new worker |
+| --- | --- | --- |
+| RabbitMQ or Redis | Celery's defaults | the payment is lost, and the order does not finish |
+| RabbitMQ | the two of `before.py` | the order finishes a few seconds later |
+| Redis | the two of `before.py` | the payment waits for Celery's [visibility timeout](https://docs.celeryq.dev/en/stable/getting-started/backends-and-brokers/redis.html#visibility-timeout), one hour by default |
+
+So Celery can do this too, with the right broker and settings. In Rustvello it is the default.
 
 ## How to move your own app
 

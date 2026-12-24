@@ -25,7 +25,7 @@ def with_celery(log: Path) -> str:
     with start_worker(app, pool="solo", perform_ping_check=False, queues=["default", "emails"]):
         receipt = checkout("order-1", ["apple", "kiwi"]).get(timeout=60)
     show(log, "order-1")
-    print(f"    -> {receipt}\n")
+    print(f"    -> {receipt}\n", flush=True)
     return receipt
 
 
@@ -44,7 +44,7 @@ def with_rustvello(folder: Path, log: Path) -> str:
     try:
         receipt = checkout("order-1", ["apple", "kiwi"]).result(timeout=60)
         show(log, "order-1")
-        print(f"    -> {receipt}\n")
+        print(f"    -> {receipt}\n", flush=True)
 
         print("The same shop, and its worker dies in the middle of a payment", flush=True)
         order = checkout("order-2", ["apple", "kiwi"])

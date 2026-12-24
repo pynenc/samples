@@ -7,12 +7,12 @@ import sys
 import time
 from pathlib import Path
 
-name, ack, visibility, target, broker, backend = sys.argv[1:]
+name, ack, visibility, target, broker, backend, wait = sys.argv[1:]
 log = Path(f"{name}.log").resolve()
 os.environ.update(SHOP_LOG=str(log), CELERY_BROKER_URL=broker, CELERY_RESULT_BACKEND=backend, ACK=ack, VIS=visibility)
 import before_env  # noqa: E402
 
-WAIT = 45
+WAIT = int(wait)
 
 
 def worker(number: int) -> subprocess.Popen[bytes]:
@@ -44,4 +44,9 @@ while time.monotonic() - killed < WAIT:
 os.killpg(current.pid, signal.SIGKILL)
 charges = [line for line in log.read_text().splitlines() if "charge" in line]
 state = result.parent.state if result.parent else "?"
+with before_env.app.connection() as connection:
+    channel = connection.default_channel
+    left = [channel.queue_declare(queue, passive=True).message_count for queue in ("default", "emails")]
+    unacked = channel.client.hlen("unacked") if broker.startswith("redis") else "-"
 print(f"{name:32} {outcome}; charges {len(charges)}, keys {len(set(charges))}; payment is {state}")
+print(f"{name:32} left in queues {left}, unacked {unacked}")

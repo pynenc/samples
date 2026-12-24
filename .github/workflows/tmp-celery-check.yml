@@ -33,29 +33,7 @@ jobs:
                   PY
                   r=redis://127.0.0.1:6379; q=amqp://guest:guest@127.0.0.1:5672//
                   run() { .venv/bin/python kill.py "$@" || true; }
-                  run redis_defaults_worker early 0 worker $r/0 $r/1 &
-                  run redis_late_worker late 0 worker $r/2 $r/3 &
-                  run redis_late_visibility_10s late 10 worker $r/4 $r/5 &
-                  run redis_defaults_child early 0 child $r/6 $r/7 &
-                  run redis_late_child late 0 child $r/8 $r/9 &
+                  run redis_defaults_worker early 0 worker $r/0 $r/1 30 &
+                  run redis_late_visibility_10s late 10 worker $r/4 $r/5 260 &
+                  run rabbit_defaults_worker early 0 worker $q $r/10 30 &
                   wait
-                  run rabbit_defaults_worker early 0 worker $q $r/10
-                  run rabbit_late_worker late 0 worker $q $r/11
-            - name: Where the time of the Celery part goes
-              working-directory: celery_before_after
-              run: |
-                  cat > t.py <<'PY'
-                  import os, time
-                  os.environ["SHOP_LOG"] = "t.log"
-                  t = time.monotonic()
-                  from before import app, checkout
-                  from celery.contrib.testing.worker import start_worker
-                  def lap(what): print(f"{time.monotonic() - t:5.1f} s {what}", flush=True)
-                  lap("imported")
-                  with start_worker(app, pool="solo", perform_ping_check=False, queues=["default", "emails"]):
-                      lap("worker up")
-                      print(checkout("order-1", ["apple", "kiwi"]).get(timeout=60)); lap("receipt")
-                  lap("worker down")
-                  PY
-                  uv run -q python t.py
-                  time uv run -q python sample.py
