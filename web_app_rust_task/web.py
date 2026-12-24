@@ -4,8 +4,7 @@ from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from rustvello import Invocation, InvocationId
-from rustvello.rustvello import InvocationNotFoundError  # 0.16.1 does not export it from `rustvello`
+from rustvello import Invocation, InvocationId, InvocationNotFoundError
 from tasks import app, plan_trip, text_driver
 
 web = FastAPI()
