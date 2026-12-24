@@ -92,6 +92,14 @@ samples:
     docs: true
     description: "Declarative triggers (cron, events, status, exception, composite) — a comparative tour of event-driven task execution"
 
+  web_app_rust_task:
+    ci: true
+    install: "uv sync"
+    test_command: "uv run python sample.py"
+    services: []
+    docs: false
+    description: "Rustvello: a Python web app with one task written in Rust, whose worker is killed"
+
   workflow_order_fulfillment:
     ci: true
     install: "uv sync"

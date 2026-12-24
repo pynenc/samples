@@ -1,0 +1,4 @@
+# rustup downloads this version if you do not have it
+[toolchain]
+channel = "1.99"
+profile = "minimal"
