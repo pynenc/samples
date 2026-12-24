@@ -74,19 +74,24 @@ The prices are asked at the same time, so their lines can come in another order.
 | `task_routes` in the settings | `queue="emails"` on the task |
 | `time_limit=30` | `timeout=30`, `timeout_grace=0` |
 | `beat_schedule` with `crontab(...)` | `app.trigger(...).on_cron(...)`; the first field is seconds |
-| `group`, `chord`, `chain` | a workflow: a normal Python function with saved steps |
-| `self.request.id` as the key of a payment | `current_step().key` |
+| `group`, `chord`, `chain` | `app.group`, `app.chord`, `app.chain` |
+| `self.request.id` as the key of a payment | `app.current_invocation().invocation_id` |
 
-`checkout` is a workflow. When its worker dies, another worker runs the function again from
-the start, and each finished step returns its saved result. The payment was not finished, so
-it ran again. No system can avoid that for work outside its own database: send the key to
-your payment service, so that it can tell that it is the same payment.
+`checkout` has the same shape in both. In Rustvello a call submits the task, so the prices start
+at once. `charge` runs when the last price is there and gets all of them in `results`.
+`send_receipt` gets the amount in `result`. No worker waits in between.
 
-Inside a task or workflow, wait with `app.wait_results`, as `checkout` does: one call waits for
-all the prices. Outside, for example in your web app, use `.result()`.
+When a worker dies in the middle of the payment, the payment runs again. No system can avoid that
+for work outside its own database: send the key to your payment service, so that it can tell that
+it is the same payment.
 
-A workflow holds one place in a worker while it waits for its tasks. If you want to keep the
-shape of your canvas, there are `app.group`, `app.chord` and `app.chain`.
+## What you can add after the move
+
+- A limit on how many run at the same time, over all workers:
+  `@app.task(concurrency="task", running_concurrency=3, on_concurrency_limit="wait")`. With
+  `concurrency="keys"` it counts per customer, or per any other argument.
+- [Workflows](https://github.com/pynenc/rustvello/blob/main/docs/workflows.md), for work where the
+  next step depends on an answer, or waits days for a person.
 
 ## And if a Celery worker is killed?
 
@@ -111,7 +116,8 @@ So Celery can do this too, with the right broker and settings. In Rustvello it i
 
 ## What Rustvello does not have
 
-It has no `eta` or `countdown`, no `rate_limit` and no Django support. The
+It has no `eta` or `countdown`, no `rate_limit` (it limits how many run at the same time, not how
+many start per minute) and no Django support. The
 [migration guide](https://github.com/pynenc/rustvello/blob/main/docs/migrating-from-celery.md)
 goes through Celery feature by feature.
 

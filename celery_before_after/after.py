@@ -9,7 +9,8 @@ the nightly report:
 import os
 
 import shop
-from rustvello import App, AppConfig, current_step, workflow_root
+from rustvello import App, AppConfig
+from rustvello.canvas import JoinHandle
 
 app = App(
     "after",
@@ -32,13 +33,15 @@ def fetch_price(order: str, sku: str) -> int:
     return shop.ask_supplier(order, sku)
 
 
-def charge(order: str, amount: int) -> int:
-    return shop.charge_card(order, amount, key=current_step().key)
+@app.task
+def charge(results: list[int], order: str) -> int:
+    # The id stays the same when the task runs again, so it is a good key for the payment.
+    return shop.charge_card(order, sum(results), key=str(app.current_invocation().invocation_id))
 
 
 @app.task(queue="emails", timeout=30, timeout_grace=0)
-def send_receipt(amount: int, order: str) -> str:
-    return shop.mail_receipt(order, amount)
+def send_receipt(result: int, order: str) -> str:
+    return shop.mail_receipt(order, result)
 
 
 @app.task
@@ -49,11 +52,8 @@ def nightly_report() -> str:
 app.trigger(nightly_report).on_cron("0 0 7 * * *").register()  # the first field is seconds
 
 
-@app.workflow
-def checkout(order: str, skus: list[str]) -> str:
+def checkout(order: str, skus: list[str]) -> JoinHandle:
     """Ask for all prices at the same time, then charge, then send the receipt."""
-    root = workflow_root()
-    prices = [root.submit_step(f"price of {sku}", fetch_price, order, sku) for sku in skus]
-    amount = root.step("charge", charge, order, sum(app.wait_results(prices, timeout=60)))
-    receipt = root.submit_step("receipt", send_receipt, amount, order)
-    return app.wait_results([receipt], timeout=60)[0]
+    prices = [fetch_price(order, sku) for sku in skus]
+    paid = app.chord(prices, charge, order=order)
+    return app.chain(paid.invocation, (send_receipt, {"order": order}))
