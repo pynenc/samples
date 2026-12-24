@@ -10,6 +10,8 @@ The shop's own code is in [shop.py](shop.py). Both versions use it, and it does 
 The sample sends the same order through both, and compares the receipts. Then it kills
 the Rustvello worker in the middle of a payment.
 
+![Terminal: one order goes through the Celery shop and the Rustvello shop, then the Rustvello worker is killed in a payment](../docs/clips/celery_before_after.gif)
+
 ## How to run
 
 ```bash
