@@ -44,9 +44,8 @@ while time.monotonic() - killed < WAIT:
 os.killpg(current.pid, signal.SIGKILL)
 charges = [line for line in log.read_text().splitlines() if "charge" in line]
 state = result.parent.state if result.parent else "?"
+print(f"{name:32} {outcome}; charges {len(charges)}, keys {len(set(charges))}; payment is {state}", flush=True)
 with before_env.app.connection() as connection:
-    channel = connection.default_channel
-    left = [channel.queue_declare(queue, passive=True).message_count for queue in ("default", "emails")]
-    unacked = channel.client.hlen("unacked") if broker.startswith("redis") else "-"
-print(f"{name:32} {outcome}; charges {len(charges)}, keys {len(set(charges))}; payment is {state}")
-print(f"{name:32} left in queues {left}, unacked {unacked}")
+    client = connection.default_channel.client
+    left = [client.llen(queue) for queue in ("default", "emails")]
+    print(f"{name:32} left in queues {left}, unacked {client.hlen('unacked')}")
