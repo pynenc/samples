@@ -1,0 +1,13 @@
+[project]
+name = "rustvello-sample-web-app-rust-task"
+version = "0.1.0"
+description = "Rustvello sample: a Python web app with one task written in Rust"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115",
+    "rustvello==0.16.1",
+    "uvicorn>=0.32",
+]
+
+[dependency-groups]
+dev = []

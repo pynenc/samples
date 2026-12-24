@@ -27,6 +27,7 @@ uv run python sample.py
 | ------ | ----------- |
 | [agent_survives_kill](./agent_survives_kill/README.md) | An AI agent whose worker is killed twice. Finished model calls are not repeated, and it waits for a person while no worker runs. No API key needed. |
 | [celery_before_after](./celery_before_after/README.md) | One small shop, written with Celery and with Rustvello. The same order goes through both, then a worker is killed in the middle of a payment. |
+| [web_app_rust_task](./web_app_rust_task/README.md) | A Python web app (FastAPI) with one task written in Rust. The web app calls it like a Python task. Then its worker is killed. Needs Rust. |
 
 ## Pynenc samples
 
