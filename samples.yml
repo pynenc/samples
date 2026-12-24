@@ -44,6 +44,14 @@ samples:
     docs: true
     description: "Distributed task processing with Redis"
 
+  celery_before_after:
+    ci: true
+    install: "uv sync"
+    test_command: "uv run python sample.py"
+    services: []
+    docs: false
+    description: "Rustvello: one small shop written with Celery and with Rustvello, and a worker killed in a payment"
+
   concurrency_control:
     ci: true
     install: "uv sync"
