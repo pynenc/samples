@@ -82,9 +82,8 @@ the start, and each finished step returns its saved result. The payment was not 
 it ran again. No system can avoid that for work outside its own database: send the key to
 your payment service, so that it can tell that it is the same payment.
 
-Inside a task or workflow, wait with `app.wait_results`, as `checkout` does. In Rustvello
-0.16.1 `.result()` has a bug there: a retry can start without its delay, and other tasks can
-start late. Outside, for example in your web app, `.result()` is fine.
+Inside a task or workflow, wait with `app.wait_results`, as `checkout` does: one call waits for
+all the prices. Outside, for example in your web app, use `.result()`.
 
 A workflow holds one place in a worker while it waits for its tasks. If you want to keep the
 shape of your canvas, there are `app.group`, `app.chord` and `app.chain`.
