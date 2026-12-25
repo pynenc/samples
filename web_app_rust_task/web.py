@@ -24,7 +24,7 @@ class NewTrip(BaseModel):
 @web.post("/trips", status_code=202)
 def new_trip(new: NewTrip) -> dict[str, str]:
     trip = plan_trip([stop.model_dump() for stop in new.stops])  # runs in Rust
-    app.chain(trip, (text_driver, {"driver": new.driver}), result_arg="trip")  # then this runs in Python
+    trip.then(text_driver, driver=new.driver)  # then this runs in Python
     return {"id": str(trip.id)}
 
 
