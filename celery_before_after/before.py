@@ -35,9 +35,9 @@ def fetch_price(order: str, sku: str) -> int:
     return shop.ask_supplier(order, sku)
 
 
-@app.task(bind=True)
-def charge(self, prices: list[int], order: str) -> int:
-    return shop.charge_card(order, sum(prices), key=self.request.id)
+@app.task
+def charge(prices: list[int], order: str) -> int:
+    return shop.charge_card(order, sum(prices))
 
 
 @app.task(time_limit=30)

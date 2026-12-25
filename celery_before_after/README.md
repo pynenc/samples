@@ -49,13 +49,16 @@ The same shop, and its worker dies in the middle of a payment
     charge 8 EUR
   kill -9, and another worker starts
     charge 8 EUR
+    price of apple
+    price of kiwi
+    charge 8 EUR
     receipt
     -> receipt for order-2: 8 EUR
 
-Only the payment ran twice, with the same key, so a payment service takes the money once.
+The payment ran again with the same key, so a payment service takes the money once.
 ```
 
-The prices are asked at the same time, so their lines can come in another order.
+Work that runs at the same time can print its lines in another order.
 
 ## What you run in production
 
@@ -74,19 +77,29 @@ The prices are asked at the same time, so their lines can come in another order.
 | `task_routes` in the settings | `queue="emails"` on the task |
 | `time_limit=30` | `timeout=30`, `timeout_grace=0` |
 | `beat_schedule` with `crontab(...)` | `app.trigger(...).on_cron(...)`; the first field is seconds |
-| `group`, `chord`, `chain` | a workflow: a normal Python function with saved steps |
-| `self.request.id` as the key of a payment | `current_step().key` |
+| `rate_limit="10/m"`, for each worker | `rate_limit="10/m"`, for all workers together |
+| `group`, `chord`, `chain` | plain code: submit, wait, submit the next |
 
-`checkout` is a workflow. When its worker dies, another worker runs the function again from
-the start, and each finished step returns its saved result. The payment was not finished, so
-it ran again. No system can avoid that for work outside its own database: send the key to
-your payment service, so that it can tell that it is the same payment.
+`checkout` is an ordinary task. A call submits a task, so all prices are asked at the same time.
+`app.wait_results` waits for them, then the payment runs, then the receipt. In Celery a task
+should not wait for another task, because the waiting tasks can take every place of the worker.
+In Rustvello waiting tasks do not block a worker: it lends each of them an extra place for the
+work they wait for.
 
-Inside a task or workflow, wait with `app.wait_results`, as `checkout` does: one call waits for
-all the prices. Outside, for example in your web app, use `.result()`.
+When a worker dies in the middle of a payment, both `charge` and the `checkout` that waited for it
+run again. `checkout` starts from the top, so it asks for the prices again and sends the payment
+again. That is why the key of the payment is the order number: it is the same each time, and the
+payment service takes the money once. In Celery, `charge` can run twice too and needs the same key.
 
-A workflow holds one place in a worker while it waits for its tasks. If you want to keep the
-shape of your canvas, there are `app.group`, `app.chord` and `app.chain`.
+## What you can add after the move
+
+- A limit on how many run at the same time, over all workers:
+  `@app.task(concurrency="task", running_concurrency=3, on_concurrency_limit="wait")`. With
+  `concurrency="keys"` it counts per customer, or per any other argument.
+- A limit per customer on how many start per minute: `rate_limit="10/m"`, `rate_limit_by="keys"`,
+  `key_arguments=["customer"]`.
+- A [workflow](https://github.com/pynenc/rustvello/blob/main/docs/workflows.md) with saved steps, if
+  finished work must not run again after a crash, or if an order waits days for a person.
 
 ## And if a Celery worker is killed?
 
@@ -111,7 +124,7 @@ So Celery can do this too, with the right broker and settings. In Rustvello it i
 
 ## What Rustvello does not have
 
-It has no `eta` or `countdown`, no `rate_limit` and no Django support. The
+It has no `eta` or `countdown`, no signals such as `task_failure`, and no Django support. The
 [migration guide](https://github.com/pynenc/rustvello/blob/main/docs/migrating-from-celery.md)
 goes through Celery feature by feature.
 
