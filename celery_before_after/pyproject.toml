@@ -5,7 +5,7 @@ description = "Rustvello sample: one small shop, written with Celery and with Ru
 requires-python = ">=3.12"
 dependencies = [
     "celery==5.7.0",
-    "rustvello==0.16.2",
+    "rustvello==0.17.0",
 ]
 
 [dependency-groups]

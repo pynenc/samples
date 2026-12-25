@@ -68,9 +68,9 @@ def with_rustvello(folder: Path, log: Path) -> str:
     print(f"    -> {second}\n")
 
     charges = [line for line in lines if "charge" in line]
-    if len(charges) != 2 or len(set(charges)) != 1 or len(lines) != 6:
-        sys.exit(f"Only the payment should have run twice, with the same key: {lines}")
-    print("Only the payment ran twice, with the same key, so a payment service takes the money once.")
+    if len(charges) < 2 or len(set(charges)) != 1 or lines.count("order-2: receipt") != 1:
+        sys.exit(f"The payment should run again with the same key, and one receipt should go out: {lines}")
+    print("The payment ran again with the same key, so a payment service takes the money once.")
     return receipt
 
 

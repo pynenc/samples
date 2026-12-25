@@ -10,7 +10,6 @@ import os
 
 import shop
 from rustvello import App, AppConfig
-from rustvello.canvas import JoinHandle
 
 app = App(
     "after",
@@ -34,14 +33,13 @@ def fetch_price(order: str, sku: str) -> int:
 
 
 @app.task
-def charge(results: list[int], order: str) -> int:
-    # The id stays the same when the task runs again, so it is a good key for the payment.
-    return shop.charge_card(order, sum(results), key=str(app.current_invocation().invocation_id))
+def charge(order: str, amount: int) -> int:
+    return shop.charge_card(order, amount)
 
 
 @app.task(queue="emails", timeout=30, timeout_grace=0)
-def send_receipt(result: int, order: str) -> str:
-    return shop.mail_receipt(order, result)
+def send_receipt(order: str, amount: int) -> str:
+    return shop.mail_receipt(order, amount)
 
 
 @app.task
@@ -52,8 +50,10 @@ def nightly_report() -> str:
 app.trigger(nightly_report).on_cron("0 0 7 * * *").register()  # the first field is seconds
 
 
-def checkout(order: str, skus: list[str]) -> JoinHandle:
+@app.task
+def checkout(order: str, skus: list[str]) -> str:
     """Ask for all prices at the same time, then charge, then send the receipt."""
     prices = [fetch_price(order, sku) for sku in skus]
-    paid = app.chord(prices, charge, order=order)
-    return app.chain(paid.invocation, (send_receipt, {"order": order}))
+    amount = sum(app.wait_results(prices, timeout=60))
+    charge(order, amount).result(timeout=60)
+    return send_receipt(order, amount).result(timeout=60)

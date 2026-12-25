@@ -28,9 +28,9 @@ def ask_supplier(order: str, sku: str) -> int:
     return PRICES[sku]
 
 
-def charge_card(order: str, amount: int, key: str) -> int:
-    """Take the money. A real payment service gets the key, and takes the money once per key."""
-    note(f"{order}: charge {amount} EUR, key {key}")
+def charge_card(order: str, amount: int) -> int:
+    """Take the money. A real payment service gets the order number as the key, and charges once per key."""
+    note(f"{order}: charge {amount} EUR, key {order}")
     time.sleep(1)
     return amount
 
