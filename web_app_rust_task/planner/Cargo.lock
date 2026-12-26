@@ -797,9 +797,9 @@ dependencies = [
 
 [[package]]
 name = "rustvello"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cc12f9c2b28673e485a9fb68171cd4b6c1469e592230c684c20c2e2203dbab39"
+checksum = "c0d672f5c8bcbab6164c9827a0321832339d2e9a3b9bafa2b590a5627ac5ef72"
 dependencies = [
  "async-trait",
  "chrono",
@@ -825,9 +825,9 @@ dependencies = [
 
 [[package]]
 name = "rustvello-core"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "df2306b9314bfc51b73e0426fbaf153f0e6a9e5464213b27cda50652df8279ca"
+checksum = "6c7b5cde13ff5d8886bd82fa6324a4af4a6acab8284881c90abe82a4ce8d1450"
 dependencies = [
  "async-trait",
  "chrono",
@@ -850,9 +850,9 @@ dependencies = [
 
 [[package]]
 name = "rustvello-macros"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "feed85d94677308f7f4c659d09166f3fff1d785e0d574e43ddb2208539b4c261"
+checksum = "2e5a9a881225fd76709ebf7d1d6f8dea37f5c1ccc1d7eb471bf16f6400a2fd70"
 dependencies = [
  "proc-macro2",
  "quote",
@@ -862,9 +862,9 @@ dependencies = [
 
 [[package]]
 name = "rustvello-mem"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "02f680f553126dc671878b6c630c4b18a4f3264f3a81525565355a84bfe91bf8"
+checksum = "39c8de795d2bb90b2ad07ce1d5ef377d7427f63dac72246c7967b063f042b739"
 dependencies = [
  "async-trait",
  "chrono",
@@ -877,9 +877,9 @@ dependencies = [
 
 [[package]]
 name = "rustvello-proto"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "71c56740de5942e26181783af13f4d2f04055c500677e369efa6adc2b1a3d403"
+checksum = "a4972fcf0b6f9e78b7e3f3985a58d2b700530d57b93e72f6355a149c2d42e13b"
 dependencies = [
  "chrono",
  "cistell-core",
@@ -892,9 +892,9 @@ dependencies = [
 
 [[package]]
 name = "rustvello-sqlite"
-version = "0.17.0"
+version = "0.18.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c4888f9987f4e156d80419a95b9ca7a0a3b84985546f0ee84e8994e8d59b41f8"
+checksum = "1d9a946a21bc153f0afae51a1bd528c28b5c323b5049b67b01b0211bb7448905"
 dependencies = [
  "async-trait",
  "chrono",

@@ -6,6 +6,6 @@ rust-version = "1.99"
 publish = false
 
 [dependencies]
-rustvello = { version = "=0.17.0", features = ["sqlite"] }
+rustvello = { version = "=0.18.0", features = ["sqlite"] }
 serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }

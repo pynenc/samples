@@ -4,7 +4,7 @@ version = "0.1.0"
 description = "Rustvello sample: an AI agent that survives kill -9 and waits for a person"
 requires-python = ">=3.12"
 dependencies = [
-    "rustvello[pydantic-ai]==0.17.0",
+    "rustvello[pydantic-ai]==0.18.0",
 ]
 
 [dependency-groups]

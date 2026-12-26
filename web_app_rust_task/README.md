@@ -68,7 +68,7 @@ The web app calls it like any other task, and gets an id back:
 
 ```python
 trip = plan_trip([stop.model_dump() for stop in new.stops])  # runs in Rust
-app.chain(trip, (text_driver, {"driver": new.driver}), result_arg="trip")  # then this runs in Python
+trip.then(text_driver, driver=new.driver)  # then this runs in Python
 ```
 
 - **Arguments and results travel as JSON.** Rust checks them when the task starts. If a field
